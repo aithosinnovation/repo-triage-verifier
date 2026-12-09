@@ -1,0 +1,16 @@
+# github/gitignore triage
+- Commit: 34e7fdd2349595fbbdfa2fb4958a1bd2fb0d9303 (2026-12-04)  Source: https://github.com/github/gitignore
+- GitHub license label: CC0-1.0
+- License files (1, verified by reading the file header at the pinned SHA):
+  - LICENSE: CC0-1.0 (root; covers the whole tree)
+- Use rights:
+  - use as service: n/a — no hosted service for this repository.
+  - self-host: yes — CC0-1.0 dedicates the work to the public domain; no conditions apply.
+  - fork+modify: yes — CC0-1.0 permits any use, modification, and distribution without conditions.
+  - resell+rebrand: yes — CC0-1.0 imposes no restrictions; still do not imply GitHub endorsement.
+- Security: SECURITY.md not present at the root; published advisories count: 0; main risk boundary: none — these are text templates (`.gitignore` files), not executable code.
+- Maintenance: active — pinned commit dated 2026-12-04; long-lived repository with steady template updates.
+- Fit: reference collection of `.gitignore` templates; useful for any project scaffolding; no overlap concerns.
+- Classification: integrate via API/service — copy templates freely under CC0-1.0; nothing to adapt or host.
+- Confidence: high; Unknowns: none.
+- Next human action: none.

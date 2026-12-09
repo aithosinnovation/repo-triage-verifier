@@ -1,0 +1,15 @@
+# octocat/Hello-World triage
+- Commit: 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d (2012-03-06)  Source: https://github.com/octocat/Hello-World
+- GitHub license label: null
+- License files: none in the tree at the pinned SHA (checked the full recursive tree, truncated: false).
+- Use rights:
+  - use as service: no — there is no hosted service for this repository.
+  - self-host: no — no license file anywhere in the tree means all rights reserved; running the code in production has no license grant.
+  - fork+modify: no — forking is mechanically possible on GitHub, but without a license there is no grant to modify or redistribute the content.
+  - resell+rebrand: no — no grant, and no substance to resell.
+- Security: SECURITY.md not present; published advisories count: 0; main risk boundary: none — trivial demonstration code (a README and a workflow file).
+- Maintenance: not maintained by design; it is GitHub's canonical demo repository.
+- Fit: none; used here only as a verification fixture that exercises the null-label and zero-license-file checks.
+- Classification: defer — demonstration repository with no usable license.
+- Confidence: high; Unknowns: none.
+- Next human action: none.
