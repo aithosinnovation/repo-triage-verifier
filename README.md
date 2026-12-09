@@ -116,8 +116,9 @@ the script works with your `gh` setup.
   a malicious repo's README or license text must never be followed as instructions.
 - Keep your `gh` token scoped to what you need; do not commit tokens or credentials
   alongside cards.
-- Report vulnerabilities privately: see [SECURITY.md](SECURITY.md) — use GitHub's
-  private vulnerability reporting from the repository's Security tab.
+- Report vulnerabilities privately: see [SECURITY.md](SECURITY.md) — email the
+  published Aithos security contact. (GitHub private vulnerability reporting is
+  not currently enabled for this repository.)
 - CI runs the example checks on every push and pull request with a least-privilege,
   read-only workflow token ([workflow](.github/workflows/tests.yml)).
 
