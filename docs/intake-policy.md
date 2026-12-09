@@ -12,7 +12,9 @@ using them. It governs intake triage only; it is factual tooling, not legal advi
    *detected* MIT-like text. Read the actual files either way.
 3. **List every `LICENSE*`, `LICENCE*`, `COPYING*` and `NOTICE*` file in the full
    tree**, including subdirectories. SDKs, packages, and per-skill folders often
-   differ from the root.
+   differ from the root. **Scope note:** `verify-triage.sh` automatically counts
+   only `LICENSE*`/`LICENCE*` files; `COPYING*` and `NOTICE*` are a **manual
+   inventory requirement** — record them by hand.
 4. **No license file at a path means all rights reserved there**, whatever the
    repository's visibility. A public repository is not an open-source grant.
 5. **Check for source-available or field-of-use terms** (for example "internal

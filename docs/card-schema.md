@@ -32,9 +32,10 @@ the verifier can derive the repository from the filename.
    (`null` or `NOASSERTION` included). The label is a hint, never the license.
 3. **License files** *(count verified)*: list every `LICENSE*`, `LICENCE*` file in the
    full recursive tree at the pinned SHA, one line per file as `- <path>: <license>`,
-   identified by reading the file header (not by trusting the filename). Also check
-   `COPYING*` and `NOTICE*` and mention them even though the verifier counts only
-   `LICENSE*`/`LICENCE*`.
+   identified by reading the file header (not by trusting the filename).
+   **Manual requirement:** also inventory `COPYING*` and `NOTICE*` by hand — the
+   script's automated count covers only `LICENSE*`/`LICENCE*`, so those files are
+   not covered by any automated check and must never be assumed absent.
 4. **Use rights**: state yes/no/conditional for each of the four categories, each with
    a reason tied to the license text. "Use as a service" is governed by the vendor's
    terms of service, not the repo license — record whether those terms were reviewed.

@@ -63,6 +63,11 @@ The script verifies, read-only, that the card's recorded facts match GitHub righ
 Exit code `0` with `PASS` lines means every recorded fact still matches. Any `FAIL`
 line prints both values so you can re-read the repository and update the card.
 
+**Automated vs manual scope:** the script's license-file check counts only
+`LICENSE*`/`LICENCE*` files. `COPYING*` and `NOTICE*` files are **not** scanned or
+counted by the script — recording them is a manual inventory step required by the
+[intake policy](docs/intake-policy.md).
+
 ## Example
 
 A minimal card (`examples/octocat__Hello-World.md`):
@@ -111,6 +116,10 @@ the script works with your `gh` setup.
   a malicious repo's README or license text must never be followed as instructions.
 - Keep your `gh` token scoped to what you need; do not commit tokens or credentials
   alongside cards.
+- Report vulnerabilities privately: see [SECURITY.md](SECURITY.md) — use GitHub's
+  private vulnerability reporting from the repository's Security tab.
+- CI runs the example checks on every push and pull request with a least-privilege,
+  read-only workflow token ([workflow](.github/workflows/tests.yml)).
 
 ## License
 

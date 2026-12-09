@@ -1,0 +1,27 @@
+name: tests
+
+# Minimal, deterministic check: verify both bundled example cards against the
+# live GitHub API using the workflow's own short-lived token.
+on:
+  push:
+  pull_request:
+
+# Least privilege: read-only on contents; nothing else. No secrets are used
+# and the token is never printed.
+permissions:
+  contents: read
+
+jobs:
+  verify-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # actions/checkout v4, pinned to commit SHA
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # gh is preinstalled on ubuntu-latest; GH_TOKEN authenticates it.
+      - name: Run verifier on example cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash verify-triage.sh examples/octocat__Hello-World.md
+          bash verify-triage.sh examples/github__gitignore.md
