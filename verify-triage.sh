@@ -49,9 +49,12 @@ done <<< "$(printf '%s\n' "$card_paths" | sort | uniq -d)"
 
 # Every license path the card lists must exist in the tree at the pinned SHA;
 # a fabricated or mistyped path fails even when the count matches.
+# Membership uses a here-string with -e: a pipeline (printf | grep -q) under
+# pipefail turns grep's early match into a SIGPIPE (141) false rejection on
+# large lists, and -e keeps a path beginning with '-' a literal pattern.
 while IFS= read -r p; do
   [ -n "$p" ] || continue
-  if printf '%s\n' "$gh_paths" | grep -qxF "$p"; then
+  if grep -qxF -e "$p" <<< "$gh_paths"; then
     echo "PASS license path: $p"
   else
     echo "FAIL license path: $p not in tree at $sha"

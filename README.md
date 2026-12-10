@@ -118,6 +118,19 @@ bash verify-triage.sh examples/github__gitignore.md        # single-license case
 bash verify-triage.sh examples/anthropics__skills.md      # multi-license case (18 paths)
 ```
 
+A fully offline regression suite runs the real script against a fixture `gh`
+(no network access): a 10,001-path large list whose first card path matches the
+first tree line (a >64KB list that must not be falsely rejected under
+`pipefail`), a license path beginning with `-` (must be treated as data, not a
+grep option), and an offline fabricated-path rejection:
+
+```bash
+bash offline-regression.sh
+```
+
+Expected output: `offline-regression: PASS (large-list 10001 paths; leading-hyphen; offline rejection)`.
+CI runs this too.
+
 ## Security
 
 - The script is **read-only**: it calls `gh api` (repository metadata, commits, git
