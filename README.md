@@ -57,7 +57,10 @@ The script verifies, read-only, that the card's recorded facts match GitHub righ
 2. **GitHub license label** — the card's recorded label matches the API's detected label.
 3. **License file count** — one card line per `LICENSE*`/`LICENCE*` file in the tree at
    the pinned SHA (recursive, untruncated).
-4. **Published security advisories** — the card's count matches the published
+4. **License path membership** — every `LICENSE*`/`LICENCE*` path the card lists
+   actually exists in the tree at the pinned SHA, so fabricated or mistyped
+   paths fail even when the count matches.
+5. **Published security advisories** — the card's count matches the published
    advisory count (paginated; large repos can exceed one page).
 
 Exit code `0` with `PASS` lines means every recorded fact still matches. Any `FAIL`
@@ -97,15 +100,19 @@ PASS published advisories: 0=0
 
 ## Tests
 
-The two bundled example cards double as the test suite:
+Run the self-test (positive examples plus a negative control that must be rejected):
+
+```bash
+bash self-test.sh
+```
+
+Expected output: `self-test: PASS (2 positive examples, 1 negative control rejected)`.
+CI runs this on every push and pull request. To check a single card directly:
 
 ```bash
 bash verify-triage.sh examples/octocat__Hello-World.md   # null-label, no-license case
 bash verify-triage.sh examples/github__gitignore.md     # real-license case (CC0-1.0)
 ```
-
-Both must print four `PASS` lines and exit `0`. Re-run them on any clone to confirm
-the script works with your `gh` setup.
 
 ## Security
 
@@ -119,8 +126,9 @@ the script works with your `gh` setup.
 - Report vulnerabilities privately: see [SECURITY.md](SECURITY.md) — email the
   published Aithos security contact. (GitHub private vulnerability reporting is
   not currently enabled for this repository.)
-- CI runs the example checks on every push and pull request with a least-privilege,
-  read-only workflow token ([workflow](.github/workflows/tests.yml)).
+- CI runs the self-test (positive examples and negative control) on every push
+  and pull request with a least-privilege, read-only workflow token
+  ([workflow](.github/workflows/tests.yml)).
 
 ## License
 

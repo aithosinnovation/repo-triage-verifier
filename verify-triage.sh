@@ -22,10 +22,26 @@ card_label="$(grep -m1 -oE 'GitHub license label: [^ ]+' "$card" | awk '{print $
 gh_label="$(gh api "repos/$repo" --jq '.license.spdx_id // "null"')"
 check "license label" "$card_label" "$gh_label"
 
+# License files in the tree at the pinned SHA (one API call, used for count and path checks).
+gh_paths="$(gh api "repos/$repo/git/trees/$sha?recursive=1" \
+  --jq '[.tree[] | select(.type=="blob") | .path | select(test("(^|/)LICEN[CS]E[^/]*$"))] | join("\\n")')"
+
 # Number of LICENSE/LICENCE files in the tree at the pinned commit.
 card_count="$(grep -cE '^\s+- [^ ]*LICEN[CS]E[^ ]*: ' "$card" || true)"
-gh_count="$(gh api "repos/$repo/git/trees/$sha?recursive=1" --jq '[.tree[] | select(.type=="blob") | .path | select(test("(^|/)LICEN[CS]E[^/]*$"))] | length')"
+gh_count="$(printf '%s\n' "$gh_paths" | grep -c . || true)"
 check "license file count" "$card_count" "$gh_count"
+
+# Every license path the card lists must exist in the tree at the pinned SHA;
+# a fabricated or mistyped path fails even when the count matches.
+while IFS= read -r p; do
+  [ -n "$p" ] || continue
+  if printf '%s\n' "$gh_paths" | grep -qxF "$p"; then
+    echo "PASS license path: $p"
+  else
+    echo "FAIL license path: $p not in tree at $sha"
+    fail=1
+  fi
+done < <(grep -oE '^\s*- [^ ]*LICEN[CS]E[^ ]*: ' "$card" | sed -e 's/^[[:space:]]*-[[:space:]]*//' -e 's/:[[:space:]]*$//')
 
 # Published security advisories (paginated: large repos can exceed one page of 100).
 card_adv="$(grep -m1 -oE 'advisories count: [0-9]+' "$card" | awk '{print $3}')"
