@@ -28,4 +28,14 @@ if bash verify-triage.sh "$tmp/anthropics__skills.md" >/dev/null; then
   exit 1
 fi
 
-echo "self-test: PASS (3 positive examples: 0/1/18 paths; 2 negative controls rejected)"
+# Negative control 3: multi-path card with one real path replaced by a
+# duplicate of another real path. Count still matches (18=18) and every listed
+# path exists upstream; only duplicate rejection can catch the concealed entry.
+sed 's#- skills/xlsx/LICENSE.txt: Apache-2.0#- skills/academy-guide/LICENSE.txt: Apache-2.0#' \
+  examples/anthropics__skills.md > "$tmp/anthropics__skills.md"
+if bash verify-triage.sh "$tmp/anthropics__skills.md" >/dev/null; then
+  echo "FAIL: duplicate license path concealing a missing file was accepted (18-path duplicate control)" >&2
+  exit 1
+fi
+
+echo "self-test: PASS (3 positive examples: 0/1/18 paths; 3 negative controls rejected)"

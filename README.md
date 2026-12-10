@@ -57,9 +57,11 @@ The script verifies, read-only, that the card's recorded facts match GitHub righ
 2. **GitHub license label** — the card's recorded label matches the API's detected label.
 3. **License file count** — one card line per `LICENSE*`/`LICENCE*` file in the tree at
    the pinned SHA (recursive, untruncated).
-4. **License path membership** — every `LICENSE*`/`LICENCE*` path the card lists
-   actually exists in the tree at the pinned SHA, so fabricated or mistyped
-   paths fail even when the count matches.
+4. **License path membership and uniqueness** — every `LICENSE*`/`LICENCE*` path the
+   card lists actually exists in the tree at the pinned SHA, and duplicate entries
+   are rejected because a duplicated real path can conceal a missing one even when
+   the count matches. Count, membership and uniqueness together make the card's
+   path set exactly the upstream tree's.
 5. **Published security advisories** — the card's count matches the published
    advisory count (paginated; large repos can exceed one page).
 
@@ -100,14 +102,14 @@ PASS published advisories: 0=0
 
 ## Tests
 
-Run the self-test (positive examples with 0, 1 and 18 license paths, plus two
+Run the self-test (positive examples with 0, 1 and 18 license paths, plus three
 negative controls that must be rejected):
 
 ```bash
 bash self-test.sh
 ```
 
-Expected output: `self-test: PASS (3 positive examples: 0/1/18 paths; 2 negative controls rejected)`.
+Expected output: `self-test: PASS (3 positive examples: 0/1/18 paths; 3 negative controls rejected)`.
 CI runs this on every push and pull request. To check a single card directly:
 
 ```bash

@@ -26,8 +26,8 @@
     no license file, so use only the per-skill directories and comply with each
     directory's LICENSE.txt terms.
   - fork+modify: conditional — Apache-2.0 permits modification of the per-skill
-    directories; retain each LICENSE.txt, comply with Apache 2.0 §4, and state
-    significant changes (§5(b)).
+    directories; retain each LICENSE.txt, comply with Apache 2.0 §4, and cause
+    modified files to carry prominent notices stating the changes (§4(b)).
   - resell+rebrand: conditional — Apache-2.0 permits commercial redistribution of
     the per-skill directories with attribution; do not use upstream names or marks
     in a way that implies endorsement.
