@@ -30,7 +30,7 @@ the verifier can derive the repository from the filename.
    record the repository URL. Findings are only true at that SHA.
 2. **GitHub license label** *(verified)*: record GitHub's detected label exactly
    (`null` or `NOASSERTION` included). The label is a hint, never the license.
-3. **License files** *(count verified)*: list every `LICENSE*`, `LICENCE*` file in the
+3. **License files** *(count and paths verified)*: list every `LICENSE*`, `LICENCE*` file in the
    full recursive tree at the pinned SHA, one line per file as `- <path>: <license>`,
    identified by reading the file header (not by trusting the filename).
    **Manual requirement:** also inventory `COPYING*` and `NOTICE*` by hand — the
