@@ -23,8 +23,10 @@ gh_label="$(gh api "repos/$repo" --jq '.license.spdx_id // "null"')"
 check "license label" "$card_label" "$gh_label"
 
 # License files in the tree at the pinned SHA (one API call, used for count and path checks).
+# jq emits one path per line; deliberately no join — string-joined output risks
+# separator-escaping bugs for multi-path trees.
 gh_paths="$(gh api "repos/$repo/git/trees/$sha?recursive=1" \
-  --jq '[.tree[] | select(.type=="blob") | .path | select(test("(^|/)LICEN[CS]E[^/]*$"))] | join("\\n")')"
+  --jq '.tree[] | select(.type=="blob") | .path | select(test("(^|/)LICEN[CS]E[^/]*$"))')"
 
 # Number of LICENSE/LICENCE files in the tree at the pinned commit.
 card_count="$(grep -cE '^\s+- [^ ]*LICEN[CS]E[^ ]*: ' "$card" || true)"

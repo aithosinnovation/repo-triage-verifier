@@ -100,18 +100,20 @@ PASS published advisories: 0=0
 
 ## Tests
 
-Run the self-test (positive examples plus a negative control that must be rejected):
+Run the self-test (positive examples with 0, 1 and 18 license paths, plus two
+negative controls that must be rejected):
 
 ```bash
 bash self-test.sh
 ```
 
-Expected output: `self-test: PASS (2 positive examples, 1 negative control rejected)`.
+Expected output: `self-test: PASS (3 positive examples: 0/1/18 paths; 2 negative controls rejected)`.
 CI runs this on every push and pull request. To check a single card directly:
 
 ```bash
-bash verify-triage.sh examples/octocat__Hello-World.md   # null-label, no-license case
-bash verify-triage.sh examples/github__gitignore.md     # real-license case (CC0-1.0)
+bash verify-triage.sh examples/octocat__Hello-World.md      # null-label, no-license case
+bash verify-triage.sh examples/github__gitignore.md        # single-license case (CC0-1.0)
+bash verify-triage.sh examples/anthropics__skills.md      # multi-license case (18 paths)
 ```
 
 ## Security
