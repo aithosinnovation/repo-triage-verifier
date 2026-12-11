@@ -30,9 +30,10 @@ for a in "$@"; do
 done
 case "$url" in
   repos/fixture/large-tree/git/trees/*)
-    # First line matches the first card path (early match); >64KB total.
+    # First line matches the first card path (early match); 40,002 tree
+    # paths, well beyond the 64KB pipe buffer that triggered the old bug.
     printf '%s\n' '-leading/LICENSE'
-    seq 0 9999 | sed 's/^/pkg-/; s/$/\/LICENSE/'
+    seq 0 40000 | sed 's/^/pkg-/; s/$/\/LICENSE/'
     ;;
   repos/fixture/hyphen-tree/git/trees/*)
     printf '%s\n' '-leading/LICENSE'
@@ -46,14 +47,14 @@ esac
 GH
 chmod +x "$tmp/bin/gh"
 
-# --- scenario 1: large valid list (10,001 paths, first card path matches
-# the first tree line, 169KB tree listing) must pass offline ---
+# --- scenario 1: large valid list (40,002 paths including the leading-
+# hyphen one; first card path matches the first tree line) must pass ---
 {
   echo "# fixture/large-tree triage"
   echo "- Commit: 0000000000000000000000000000000000000000 (2026-12-10)  Source: https://github.com/fixture/large-tree"
   echo "- GitHub license label: MIT"
   echo "  - -leading/LICENSE: MIT"
-  seq 0 9999 | sed 's/^/  - pkg-/; s/$/\/LICENSE: MIT/'
+  seq 0 40000 | sed 's/^/  - pkg-/; s/$/\/LICENSE: MIT/'
   echo "- Security: fixture; published advisories count: 0"
 } > "$tmp/fixture__large-tree.md"
 PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/fixture__large-tree.md" >/dev/null
@@ -69,12 +70,26 @@ PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/fixture__large-tree.md" >/dev/nul
 } > "$tmp/fixture__hyphen-tree.md"
 PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/fixture__hyphen-tree.md" >/dev/null
 
-# --- scenario 3 (negative): fabricated path with a matching count must
-# be rejected, offline ---
-sed 's/- LICENSE: MIT/- NOT-IN-TREE: MIT/' "$tmp/fixture__hyphen-tree.md" > "$tmp/fixture__neg.md"
-if PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/fixture__neg.md" >/dev/null; then
+# --- scenario 3 (negative): a fabricated path with a matching count must
+# be rejected against the same mock tree, with the exact diagnostic.
+# The card keeps its fixture__hyphen-tree.md basename in its own temp
+# subdirectory: a different name would derive a different repository and
+# the tree request would fall through to the mock's generic response.
+# NOT-IN-TREE/LICENSE is a parseable license filename, so the count still
+# matches the two mock tree paths and only membership can reject it. ---
+mkdir -p "$tmp/neg"
+sed 's#- LICENSE: MIT#- NOT-IN-TREE/LICENSE: MIT#' \
+  "$tmp/fixture__hyphen-tree.md" > "$tmp/neg/fixture__hyphen-tree.md"
+neg_out="$(PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/neg/fixture__hyphen-tree.md" || true)"
+if PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/neg/fixture__hyphen-tree.md" >/dev/null; then
   echo "FAIL: fabricated license path was accepted (offline negative control)" >&2
   exit 1
 fi
+echo "$neg_out" | grep -q 'PASS license file count: 2' \
+  || { echo "FAIL: negative control did not keep a matching 2-path count" >&2; exit 1; }
+echo "$neg_out" | grep -q 'PASS license path: -leading/LICENSE' \
+  || { echo "FAIL: valid leading-hyphen path not accepted in the negative control" >&2; exit 1; }
+echo "$neg_out" | grep -q '^FAIL license path: NOT-IN-TREE/LICENSE not in tree' \
+  || { echo "FAIL: fabricated path not rejected with its membership diagnostic" >&2; exit 1; }
 
-echo "offline-regression: PASS (large-list 10001 paths; leading-hyphen; offline rejection)"
+echo "offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection)"

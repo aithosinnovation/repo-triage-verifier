@@ -119,16 +119,18 @@ bash verify-triage.sh examples/anthropics__skills.md      # multi-license case (
 ```
 
 A fully offline regression suite runs the real script against a fixture `gh`
-(no network access): a 10,001-path large list whose first card path matches the
+(no network access): a 40,002-path large list whose first card path matches the
 first tree line (a >64KB list that must not be falsely rejected under
 `pipefail`), a license path beginning with `-` (must be treated as data, not a
-grep option), and an offline fabricated-path rejection:
+grep option), and an offline fabricated-path rejection with a matching 2-path
+count and a targeted membership diagnostic (the fabricated card keeps its
+fixture basename so the mock tree is actually used):
 
 ```bash
 bash offline-regression.sh
 ```
 
-Expected output: `offline-regression: PASS (large-list 10001 paths; leading-hyphen; offline rejection)`.
+Expected output: `offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection)`.
 CI runs this too.
 
 ## Security
