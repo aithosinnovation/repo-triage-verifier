@@ -14,7 +14,7 @@ permissions:
 jobs:
   verify-examples:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       # actions/checkout v4, pinned to commit SHA
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -23,3 +23,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash self-test.sh
+
+      - name: Run offline regression (large-list, leading-hyphen, offline rejection)
+        run: bash offline-regression.sh

@@ -57,9 +57,11 @@ The script verifies, read-only, that the card's recorded facts match GitHub righ
 2. **GitHub license label** — the card's recorded label matches the API's detected label.
 3. **License file count** — one card line per `LICENSE*`/`LICENCE*` file in the tree at
    the pinned SHA (recursive, untruncated).
-4. **License path membership** — every `LICENSE*`/`LICENCE*` path the card lists
-   actually exists in the tree at the pinned SHA, so fabricated or mistyped
-   paths fail even when the count matches.
+4. **License path membership and uniqueness** — every `LICENSE*`/`LICENCE*` path the
+   card lists actually exists in the tree at the pinned SHA, and duplicate entries
+   are rejected because a duplicated real path can conceal a missing one even when
+   the count matches. Count, membership and uniqueness together make the card's
+   path set exactly the upstream tree's.
 5. **Published security advisories** — the card's count matches the published
    advisory count (paginated; large repos can exceed one page).
 
@@ -100,19 +102,36 @@ PASS published advisories: 0=0
 
 ## Tests
 
-Run the self-test (positive examples plus a negative control that must be rejected):
+Run the self-test (positive examples with 0, 1 and 18 license paths, plus three
+negative controls that must be rejected):
 
 ```bash
 bash self-test.sh
 ```
 
-Expected output: `self-test: PASS (2 positive examples, 1 negative control rejected)`.
+Expected output: `self-test: PASS (3 positive examples: 0/1/18 paths; 3 negative controls rejected)`.
 CI runs this on every push and pull request. To check a single card directly:
 
 ```bash
-bash verify-triage.sh examples/octocat__Hello-World.md   # null-label, no-license case
-bash verify-triage.sh examples/github__gitignore.md     # real-license case (CC0-1.0)
+bash verify-triage.sh examples/octocat__Hello-World.md      # null-label, no-license case
+bash verify-triage.sh examples/github__gitignore.md        # single-license case (CC0-1.0)
+bash verify-triage.sh examples/anthropics__skills.md      # multi-license case (18 paths)
 ```
+
+A fully offline regression suite runs the real script against a fixture `gh`
+(no network access): a 40,002-path large list whose first card path matches the
+first tree line (a >64KB list that must not be falsely rejected under
+`pipefail`), a license path beginning with `-` (must be treated as data, not a
+grep option), and an offline fabricated-path rejection with a matching 2-path
+count and a targeted membership diagnostic (the fabricated card keeps its
+fixture basename so the mock tree is actually used):
+
+```bash
+bash offline-regression.sh
+```
+
+Expected output: `offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection; mutation control)`.
+CI runs this too.
 
 ## Security
 
