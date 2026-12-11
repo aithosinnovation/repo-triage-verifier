@@ -80,16 +80,37 @@ PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/fixture__hyphen-tree.md" >/dev/nu
 mkdir -p "$tmp/neg"
 sed 's#- LICENSE: MIT#- NOT-IN-TREE/LICENSE: MIT#' \
   "$tmp/fixture__hyphen-tree.md" > "$tmp/neg/fixture__hyphen-tree.md"
-neg_out="$(PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/neg/fixture__hyphen-tree.md" || true)"
-if PATH="$tmp/bin:$PATH" bash "$RTV_SCRIPT" "$tmp/neg/fixture__hyphen-tree.md" >/dev/null; then
-  echo "FAIL: fabricated license path was accepted (offline negative control)" >&2
+
+# One verifier invocation: capture stdout AND status, and require exit
+# exactly 1 (the verifier's rejection exit). Accepting any nonzero exit
+# would let an unrelated failure pass as the expected rejection.
+assert_targeted_rejection() {
+  local card="$1" ghbin="$2" out rc=0
+  out="$(PATH="$ghbin:$PATH" bash "$RTV_SCRIPT" "$card")" || rc=$?
+  [ "$rc" -eq 1 ] \
+    || { echo "FAIL: expected rejection exit 1, got $rc" >&2; return 1; }
+  echo "$out" | grep -q 'PASS license file count: 2' \
+    || { echo "FAIL: negative control did not keep a matching 2-path count" >&2; return 1; }
+  echo "$out" | grep -q 'PASS license path: -leading/LICENSE' \
+    || { echo "FAIL: valid leading-hyphen path not accepted in the negative control" >&2; return 1; }
+  echo "$out" | grep -q '^FAIL license path: NOT-IN-TREE/LICENSE not in tree' \
+    || { echo "FAIL: fabricated path not rejected with its membership diagnostic" >&2; return 1; }
+  return 0
+}
+
+assert_targeted_rejection "$tmp/neg/fixture__hyphen-tree.md" "$tmp/bin"
+
+# Mutation control: with the fixture gh's advisory lookup failing (exit 2),
+# the verifier prints the expected diagnostics but exits 2, not 1. The
+# rejection check above must refuse that (expected rejection exit 1, got 2),
+# so the suite fails — proving the suite cannot pass on an unrelated
+# error that merely follows the correct diagnostics.
+mkdir -p "$tmp/bin-bad"
+sed 's#advisories\*) exit 0 ;;#advisories*) exit 2 ;;#' "$tmp/bin/gh" > "$tmp/bin-bad/gh"
+chmod +x "$tmp/bin-bad/gh"
+if assert_targeted_rejection "$tmp/neg/fixture__hyphen-tree.md" "$tmp/bin-bad" 2>/dev/null; then
+  echo "FAIL: mutation control (advisory error after diagnostics, exit 2) was accepted as the expected rejection" >&2
   exit 1
 fi
-echo "$neg_out" | grep -q 'PASS license file count: 2' \
-  || { echo "FAIL: negative control did not keep a matching 2-path count" >&2; exit 1; }
-echo "$neg_out" | grep -q 'PASS license path: -leading/LICENSE' \
-  || { echo "FAIL: valid leading-hyphen path not accepted in the negative control" >&2; exit 1; }
-echo "$neg_out" | grep -q '^FAIL license path: NOT-IN-TREE/LICENSE not in tree' \
-  || { echo "FAIL: fabricated path not rejected with its membership diagnostic" >&2; exit 1; }
 
-echo "offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection)"
+echo "offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection; mutation control)"

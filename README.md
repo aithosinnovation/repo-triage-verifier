@@ -130,7 +130,7 @@ fixture basename so the mock tree is actually used):
 bash offline-regression.sh
 ```
 
-Expected output: `offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection)`.
+Expected output: `offline-regression: PASS (large-list 40002 paths; leading-hyphen; targeted offline rejection; mutation control)`.
 CI runs this too.
 
 ## Security
